@@ -224,12 +224,9 @@ export function LeadForm({ source, variant, onSuccess }: Props) {
           <label htmlFor="lead-requirement">Requirement</label>
           <select id="lead-requirement" required value={fields.requirement} onChange={(event) => change("requirement", event.target.value)} aria-invalid={Boolean(errors.requirement)}>
             <option value="">Select requirement</option>
-            <option>Current price &amp; availability</option>
             <option>4 BHK Residence</option>
-            <option>Larger-format residence</option>
-            <option>6 BHK Duplex Penthouse</option>
-            <option>Investment Enquiry</option>
-            <option>Private Presentation / Site Visit</option>
+            <option>5 BHK Residence</option>
+            <option>6 BHK Residence</option>
           </select>
           {errors.requirement && <p className="lead-error">{errors.requirement}</p>}
         </div>
@@ -237,12 +234,12 @@ export function LeadForm({ source, variant, onSuccess }: Props) {
           <label htmlFor="lead-budget">Budget (INR)</label>
           <select id="lead-budget" required value={fields.budget} onChange={(event) => change("budget", event.target.value)} aria-invalid={Boolean(errors.budget)}>
             <option value="">Select budget</option>
-            <option>₹2 Cr–₹3 Cr</option>
-            <option>₹3 Cr–₹4 Cr</option>
-            <option>₹4 Cr–₹5 Cr</option>
-            <option>₹5 Cr–₹7 Cr</option>
-            <option>₹7 Cr–₹10 Cr</option>
-            <option>₹10 Cr+</option>
+            <option>₹2 Cr – ₹3 Cr</option>
+            <option>₹4 Cr – ₹6 Cr</option>
+            <option>₹7 Cr – ₹10 Cr</option>
+            <option>₹11 Cr – ₹13 Cr</option>
+            <option>₹14 Cr – ₹18 Cr</option>
+            <option>₹19 Cr+</option>
           </select>
           {errors.budget && <p className="lead-error">{errors.budget}</p>}
         </div>
