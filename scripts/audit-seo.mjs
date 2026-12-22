@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+
 const input = process.argv[2] ?? process.env.NEXT_PUBLIC_SITE_URL;
 
 if (!input) {
@@ -104,6 +106,9 @@ for (const url of pageUrls) {
   }
   if (!title) failures.push(`${url} has no title`);
   if (!description) failures.push(`${url} has no meta description`);
+  const decode = (text) => text.replace(/&amp;/g, "&").replace(/&quot;/g, '"').replace(/&#x27;|&#39;/g, "'").replace(/&lt;/g, "<").replace(/&gt;/g, ">");
+  if ([...decode(title)].length > 60) failures.push(`${url} title is longer than 60 characters`);
+  if ([...decode(description)].length > 160) failures.push(`${url} meta description is longer than 160 characters`);
   if (h1Count !== 1) failures.push(`${url} has ${h1Count} H1 elements instead of one`);
   if (!hasStructuredData) failures.push(`${url} has no JSON-LD structured data`);
 
@@ -128,7 +133,23 @@ for (const [description, urls] of descriptions) {
   }
 }
 
-console.log(`SEO audit checked ${pageUrls.length} sitemap URLs at ${origin}.`);
+// Every permanent redirect must keep pointing at its destination (src/data/redirects.ts).
+const redirectSource = readFileSync(new URL("../src/data/redirects.ts", import.meta.url), "utf8");
+const redirects = [...redirectSource.matchAll(/source: "([^"]+)", destination: "([^"]+)"/g)];
+if (redirects.length === 0) failures.push("No redirects found in src/data/redirects.ts");
+for (const [, source, destination] of redirects) {
+  const { response } = await fetchText(`${origin}${source}`);
+  const location = response.headers.get("location") ?? "";
+  if (![301, 308].includes(response.status) || new URL(location, origin).pathname !== destination) {
+    failures.push(`${source} should permanently redirect to ${destination} (got ${response.status} ${location})`);
+  }
+  if (pageUrls.some((url) => new URL(url).pathname === source)) failures.push(`${source} redirects but is still in the sitemap`);
+}
+
+const { response: llmsResponse, body: llms } = await fetchText(`${origin}/llms.txt`);
+if (llmsResponse.status !== 200 || !llms.startsWith("# ")) failures.push("llms.txt is missing or malformed");
+
+console.log(`SEO audit checked ${pageUrls.length} sitemap URLs and ${redirects.length} redirects at ${origin}.`);
 
 if (failures.length > 0) {
   console.error(failures.map((failure) => `- ${failure}`).join("\n"));

@@ -16,7 +16,10 @@ const searchAndAiCrawlers = [
   "GPTBot",
   "ChatGPT-User",
   "ClaudeBot",
+  "Claude-SearchBot",
+  "Claude-User",
   "PerplexityBot",
+  "Perplexity-User",
 ];
 
 export default function robots(): MetadataRoute.Robots {
