@@ -12,10 +12,10 @@ const fullTitle = (title: string) => {
   const primaryKeyword = title.split(" | ")[0].trim();
   const normalizedTitle = title.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
   if (title.endsWith(`| ${titleSuffix}`) || normalizedTitle.includes("shivalik presente")) {
-    return title.length <= 68 ? title : primaryKeyword;
+    return title.length <= 60 ? title : primaryKeyword;
   }
   const brandedTitle = `${primaryKeyword} | ${titleSuffix}`;
-  return brandedTitle.length <= 68 ? brandedTitle : primaryKeyword;
+  return brandedTitle.length <= 60 ? brandedTitle : primaryKeyword;
 };
 
 export function createPageMetadata({

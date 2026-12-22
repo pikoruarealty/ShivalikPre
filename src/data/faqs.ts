@@ -170,7 +170,7 @@ export const guideSeoOverrides: Record<
       "A buyer-focused guide to the project’s 4 BHK residences, 6 BHK duplex penthouses, riverfront setting, privacy features and details to verify.",
   },
   "luxury-apartments-gandhinagar": {
-    title: "Luxury Apartments in Gandhinagar | Shivalik Présenté, GIFT City",
+    title: "Luxury Apartments in Gandhinagar | Shivalik Présenté",
     description:
       "Explore luxury apartments in Gandhinagar at Shivalik Présenté: 4 BHK riverfront residences and 6 BHK duplex penthouses inside GIFT City.",
     h1: "Luxury apartments in Gandhinagar.",

@@ -16,7 +16,7 @@ const shivalikSources = [
 export const seoPlanInsights: Insight[] = [
   {
     slug: "shivalik-presente-vs-savvy-marina",
-    title: "Shivalik Présenté vs Savvy Marina: Riverfront Buyer Comparison",
+    title: "Shivalik Présenté vs Savvy Marina: Riverfront Comparison",
     description: "Compare Shivalik Présenté and Savvy Marina in GIFT City through waterfront positioning, home formats, privacy, amenities and unit-level diligence.",
     category: "Comparisons",
     publishedDate: "2026-09-30",

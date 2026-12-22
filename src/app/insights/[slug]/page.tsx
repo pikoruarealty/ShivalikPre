@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { SiteHeader } from "@/components/layout/site-header";
-import { Breadcrumbs, FaqList, JsonLd, RelatedLinks, SeoCta } from "@/components/seo/seo-ui";
+import { Breadcrumbs, FaqList, JsonLd, RelatedLinks, SeoCta, SeoHeroActions } from "@/components/seo/seo-ui";
 import { insights } from "@/data/seo";
 import { articleSchema, createPageMetadata } from "@/lib/seo";
 
@@ -66,6 +66,7 @@ export default async function InsightArticle({ params }: { params: Promise<{ slu
                 By <Link href="/editorial-policy">{article.authorName}</Link>
                 {article.reviewerName && <> · Reviewed by <Link href="/editorial-policy">{article.reviewerName}</Link></>}
               </p>
+              <SeoHeroActions source={`blog-${article.slug}`} label="Request Project Details" />
             </header>
             <div className="article-body-layout">
               <nav className="article-toc" aria-label="On this page">
