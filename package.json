@@ -13,6 +13,9 @@
     "lint": "eslint .",
     "seo:audit": "node scripts/audit-seo.mjs",
     "seo:checklist": "node scripts/generate-seo-checklist.mjs",
+    "seo:data": "node scripts/seo-data-pull.mjs",
+    "seo:pages": "node scripts/seo-page-checks.mjs",
+    "seo:verify": "node scripts/seo-verify.mjs",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {

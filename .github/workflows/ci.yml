@@ -1,0 +1,43 @@
+name: Build and check
+
+# Runs on every pull request and on main: typecheck, lint, production build,
+# the SEO audit against a local server and the private-numbers check
+# (all through `npm run seo:verify`).
+#
+# Vercel deploys main automatically, so a merged pull request goes live at once.
+# Merge only when this check is green.
+#
+# Note: pull requests opened by the weekly SEO agent use GITHUB_TOKEN, and GitHub
+# does not start other workflows for those. The agent run performs the same
+# checks itself before it opens its pull request.
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-and-check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      NEXT_TELEMETRY_DISABLED: "1"
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci --no-audit --no-fund
+
+      - run: npm run seo:verify
