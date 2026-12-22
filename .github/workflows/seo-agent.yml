@@ -1,0 +1,185 @@
+name: SEO agent (weekly)
+
+# Every Tuesday: pull Search Console, URL Inspection and GA4 data, compare our
+# pages with rivals, let Claude make up to 5 (exceptionally 6) SEO/AEO and
+# enquiry improvements following docs/SEO_AGENT.md, re-run every check, and open
+# a pull request for review. Nothing is merged or deployed automatically.
+#
+# IMPORTANT: Vercel deploys `main` automatically. Merging the pull request this
+# workflow opens puts the change live at once. Review it first.
+#
+# This repository is public. The traffic data exists only on the runner during
+# the run: it is never committed, uploaded as an artifact or printed to the log.
+#
+# Repository secrets (Settings > Secrets and variables > Actions):
+#   CLAUDE_CODE_OAUTH_TOKEN  from `claude setup-token` (a token made for this site only)
+#   GOOGLE_SA_KEY            Google service-account JSON key (optional until connected)
+#   GSC_SITE_URL             "sc-domain:shivalikpresente.com" (Domain property) or
+#                            "https://www.shivalikpresente.com/" (URL-prefix property, keep the slash)
+#   GA4_PROPERTY_ID          numeric GA4 property id
+#
+# Repository setting (Settings > Actions > General > Workflow permissions):
+#   "Read and write permissions" + "Allow GitHub Actions to create and approve pull requests"
+
+on:
+  schedule:
+    - cron: "30 3 * * 2" # Tuesdays 03:30 UTC = 09:00 IST
+  workflow_dispatch:
+    inputs:
+      data_only:
+        description: "Only test the data collection; do not run Claude or open a PR"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: seo-agent
+  cancel-in-progress: false
+
+jobs:
+  seo-agent:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    env:
+      NEXT_TELEMETRY_DISABLED: "1"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      # npm ci should not touch package-lock.json; restore it if it ever does,
+      # so the checks below never blame the agent for the installer's change.
+      - name: Install dependencies
+        run: |
+          npm ci --no-audit --no-fund
+          git checkout -- package-lock.json
+          git diff --exit-code --stat
+
+      - name: Pull Search Console, URL Inspection and GA4 data
+        run: node scripts/seo-data-pull.mjs
+        env:
+          GOOGLE_SA_KEY: ${{ secrets.GOOGLE_SA_KEY }}
+          GSC_SITE_URL: ${{ secrets.GSC_SITE_URL }}
+          GA4_PROPERTY_ID: ${{ secrets.GA4_PROPERTY_ID }}
+
+      - name: Compare with competitors and measure speed
+        run: node scripts/seo-page-checks.mjs
+
+      - name: Run Claude
+        if: ${{ !inputs.data_only }}
+        uses: anthropics/claude-code-action@v1
+        with:
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          # Built-in token, so the Claude GitHub App does not have to be installed.
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          prompt: |
+            You are the weekly SEO, AEO and enquiry agent for www.shivalikpresente.com.
+            Read docs/SEO_AGENT.md and follow it exactly, step by step.
+            This week's data is in data/seo/: latest.json (Search Console, GA4,
+            index status, key-event setup), competitors.json and speed.json.
+            Make at most 5 changes (a 6th only for something broken), and at
+            least one aimed directly at enquiries.
+            Verify with `npm run seo:verify`; it must pass.
+            Do not commit, push or open a pull request: write the hand-off
+            files in .seo-run/ as the rulebook describes.
+          claude_args: >-
+            --model claude-opus-5-5
+            --effort high
+            --max-turns 200
+            --allowedTools "Read,Edit,Write,Glob,Grep,WebSearch,WebFetch,TodoWrite,Bash(npm run seo:verify),Bash(npm run typecheck),Bash(npm run lint),Bash(node scripts/check-private-numbers.mjs),Bash(git status:*),Bash(git diff:*),Bash(git log:*),Bash(ls:*),Bash(mkdir -p .seo-run)"
+
+      # The action hides Claude's output. Show the reason only when the request was
+      # rejected before any work was done (bad token, plan limit), so the message
+      # cannot contain traffic data.
+      - name: Explain a rejected Claude request
+        if: failure()
+        run: |
+          file="$RUNNER_TEMP/claude-execution-output.json"
+          [ -f "$file" ] || exit 0
+          jq -r '[.. | objects | select(.type? == "result")] | last
+            | if . and .is_error and (.total_cost_usd == 0) and (.num_turns <= 1)
+              then "::error::Claude rejected the request: \(.result // .subtype)"
+              else "Claude had started work; details stay hidden." end' "$file"
+
+      # Runs before anything the agent wrote is printed or pushed.
+      - name: Block private traffic numbers
+        if: ${{ !inputs.data_only }}
+        run: |
+          git diff --quiet HEAD -- scripts/ || { echo "::error::Agent changed scripts/"; exit 1; }
+          node scripts/check-private-numbers.mjs
+
+      - name: Decide whether there is anything to propose
+        id: changes
+        if: ${{ !inputs.data_only }}
+        run: |
+          if [ -f .seo-run/no-changes.md ]; then
+            echo "Agent proposed no changes:"; cat .seo-run/no-changes.md
+            echo "open_pr=false" >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          if [ -z "$(git status --porcelain -- . ':!data/seo' ':!.seo-run')" ]; then
+            echo "No file changes were made."
+            echo "open_pr=false" >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          if [ ! -s .seo-run/pr-title.txt ] || [ ! -s .seo-run/pr-body.md ]; then
+            echo "::error::Agent changed files but did not write the PR hand-off files."; exit 1
+          fi
+          echo "open_pr=true" >> "$GITHUB_OUTPUT"
+
+      # Lead capture, analytics, API routes, security, config, CI, dependencies,
+      # scripts and the rulebook itself are off limits (docs/SEO_AGENT.md).
+      - name: Block changes outside the agent's permitted area
+        if: steps.changes.outputs.open_pr == 'true'
+        run: |
+          forbidden='^(\.github/|\.env|package(-lock)?\.json|next\.config\.ts|next-env\.d\.ts|tsconfig\.json|eslint\.config\.mjs|postcss\.config\.mjs|tailwind\.config\.ts|vercel\.json|AGENTS\.md|CLAUDE\.md|docs/SEO_AGENT\.md|docs/SEO_AGENT_SETUP\.md|scripts/|public/google[0-9a-f]+\.html|src/app/api/|src/components/forms/|src/components/analytics/|src/components/security/|src/lib/(analytics|leads|lead-delivery|otp|api-security|server-config|config)\.ts)'
+          changed=$( (git diff --name-only; git ls-files --others --exclude-standard) | sort -u | grep -v -E '^(data/seo|\.seo-run)/' || true)
+          echo "Changed files:"; echo "$changed"
+          blocked=$(echo "$changed" | grep -E "$forbidden" || true)
+          if [ -n "$blocked" ]; then
+            echo "::error::Agent touched files it is not allowed to change:"; echo "$blocked"; exit 1
+          fi
+
+      - name: Re-run all checks independently
+        if: steps.changes.outputs.open_pr == 'true'
+        run: npm run seo:verify
+
+      # The build can rewrite package-lock.json or next-env.d.ts; never ship that.
+      - name: Restore generated files
+        if: steps.changes.outputs.open_pr == 'true'
+        run: git checkout -- package-lock.json next-env.d.ts 2>/dev/null || true
+
+      - name: Open pull request
+        if: steps.changes.outputs.open_pr == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          branch="seo/weekly-$(date -u +%Y-%m-%d)-${{ github.run_number }}"
+          git config user.name "seo-agent[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -b "$branch"
+          git add -A -- .
+          if git diff --cached --name-only | grep -E '^(data/seo|\.seo-run)/'; then
+            echo "::error::Private or hand-off files were staged."; exit 1
+          fi
+          git commit -m "$(cat .seo-run/pr-title.txt)" -m "Automated weekly SEO/AEO run. See docs/seo-log.md." -m "Co-Authored-By: Claude <noreply@anthropic.com>"
+          git push -u origin "$branch"
+          {
+            cat .seo-run/pr-body.md
+            echo
+            echo "---"
+            echo "Typecheck, lint, build, seo:audit and the private-numbers check passed in [the agent run](${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }})."
+            echo "Pull requests opened by this workflow do not start the Build and check workflow by themselves; the agent run above ran the same checks."
+            echo
+            echo "**Merging this pull request puts the change live on www.shivalikpresente.com immediately (Vercel deploys main).**"
+            echo
+            echo "🤖 Generated with [Claude Code](https://claude.com/claude-code)"
+          } > "$RUNNER_TEMP/pr-body.md"
+          gh pr create --base "${{ github.event.repository.default_branch }}" --head "$branch" \
+            --title "$(cat .seo-run/pr-title.txt)" --body-file "$RUNNER_TEMP/pr-body.md"
