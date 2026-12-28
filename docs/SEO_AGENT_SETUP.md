@@ -1,6 +1,8 @@
 # Weekly SEO Agent: One-Time Setup
 
-This guide switches on the weekly SEO agent for www.shivalikpresente.com. Every **Tuesday at 09:00 IST** it reads Google Search Console and Google Analytics, compares our pages with the pages that rank above them, makes up to five improvements, checks the site still builds, and opens a pull request (PR) for a person to review. **Nothing goes live until someone merges that PR.** Because Vercel deploys `main` automatically, a merge goes live within minutes.
+This guide switches on the weekly SEO agent for www.shivalikpresente.com. Every **Tuesday at 09:00 IST** it reads Google Search Console and Google Analytics, compares our pages with the pages that rank above them, makes up to five improvements, has a second Claude check every line, checks the site still builds, and opens a pull request (PR). While automatic publishing is on, an approved PR goes live by itself, the live website is checked, and the change is taken back if that check fails. A PR the second Claude holds waits for a person.
+
+**Off switch:** in **Settings → Secrets and variables → Actions → Variables**, set `SEO_AUTO_PUBLISH` to `off`. PRs then wait for a person to merge them; a merge goes live within minutes. Only the value `on` publishes automatically.
 
 The agent's rules are in [`SEO_AGENT.md`](SEO_AGENT.md). Its change history is in [`seo-log.md`](seo-log.md).
 
