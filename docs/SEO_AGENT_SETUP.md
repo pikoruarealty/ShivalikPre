@@ -84,6 +84,8 @@ Each weekly run uses Claude Opus at high effort and can take up to about two hou
 
 ## Part 3. Google Cloud: a service account for reading the data
 
+**If you already have a service account that Search Console and Analytics accept (for example from another website), use it and skip 3a to 3d.** Since about April 2026 Google can answer "email not found" when a newly created service account is added in Parts 4f and 5c. An older account does not have this problem. Save its key as `GOOGLE_SA_KEY` and add its email in 4f and 5c.
+
 A service account is a robot Google login. It gets **read-only** access to Search Console and GA4 and nothing else. Create a **new** project for this site.
 
 ### 3a. Create the project
@@ -259,7 +261,7 @@ Merge the site-changes PR (`seo/first-improvements`) **before** the agent PR, be
 7. When it finishes, open the run, then the **Pull Search Console, URL Inspection and GA4 data** step. Every line should say a source was read. Lines saying "skipped" or "failed" name the missing secret or access.
 8. Repeat steps 3–6 with **data_only** unticked for a full run. It opens a PR titled "SEO weekly: …" when it finds work worth doing.
 
-After this, it runs by itself every Tuesday at 09:00 IST.
+After this, it runs by itself every Tuesday from about 09:00 IST. GitHub can start scheduled runs late or drop them, so there are several start times; only the first one each week does the work, and Wednesday to Saturday catch up a missed Tuesday.
 
 ---
 
