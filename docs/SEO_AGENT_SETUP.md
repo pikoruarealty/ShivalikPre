@@ -1,6 +1,6 @@
 # Weekly SEO Agent: One-Time Setup
 
-This guide switches on the weekly SEO agent for www.shivalikpresente.com. Every **Tuesday at 09:00 IST** it reads Google Search Console and Google Analytics, compares our pages with the pages that rank above them, makes up to five improvements, has a second Claude check every line, checks the site still builds, and opens a pull request (PR). While automatic publishing is on, an approved PR goes live by itself, the live website is checked, and the change is taken back if that check fails. A PR the second Claude holds waits for a person.
+This guide switches on the weekly SEO agent for www.shivalikpresente.com. Every **Tuesday** it reads Google Search Console and Google Analytics, compares our pages with the pages that rank above them, makes up to five improvements, has a second Claude check every line, checks the site still builds, and opens a pull request (PR). While automatic publishing is on, an approved PR goes live by itself, the live website is checked, and the change is taken back if that check fails. A PR the second Claude holds waits for a person.
 
 **Off switch:** in **Settings → Secrets and variables → Actions → Variables**, set `SEO_AUTO_PUBLISH` to `off`. PRs then wait for a person to merge them; a merge goes live within minutes. Only the value `on` publishes automatically.
 
@@ -263,7 +263,14 @@ Merge the site-changes PR (`seo/first-improvements`) **before** the agent PR, be
 7. When it finishes, open the run, then the **Pull Search Console, URL Inspection and GA4 data** step. Every line should say a source was read. Lines saying "skipped" or "failed" name the missing secret or access.
 8. Repeat steps 3–6 with **data_only** unticked for a full run. It opens a PR titled "SEO weekly: …" when it finds work worth doing.
 
-After this, it runs by itself every Tuesday from about 09:00 IST. GitHub can start scheduled runs late or drop them, so there are several start times; only the first one each week does the work, and Wednesday to Saturday catch up a missed Tuesday.
+After this, it runs by itself every Tuesday, some time between 00:47 IST and the evening. Two starters work without any computer of yours switched on, and only the first start each week does the work:
+
+- **GitHub's timer** (`seo-agent.yml`), which can be hours late, so it has many start times. Wednesday to Saturday catch up a missed Tuesday.
+- **A Claude cloud task**, "Shivalik weekly SEO agent: backup start", on Tuesday and Wednesday at 09:40 IST. It pushes an empty commit to a `claude/` branch; `seo-agent-start.yml` then starts the agent and deletes the branch. It is listed at https://claude.ai/code/routines in the Claude account that created it.
+
+## How you hear about each run
+
+GitHub emails the person named as `NOTIFY` in `seo-agent.yml`: "This is live now", "This is waiting for you" (both on the pull request), "The weekly SEO run needs you" (an issue), or "nothing to change this week". If no message has arrived by Wednesday evening, open **Actions → SEO agent (weekly)** and press **Run workflow**.
 
 ---
 
@@ -271,7 +278,7 @@ After this, it runs by itself every Tuesday from about 09:00 IST. GitHub can sta
 
 - Every fact on a changed page appears in `src/data/project.ts`, `src/data/project-facts.ts` or existing site text. Nothing from portals.
 - No traffic numbers anywhere in the PR or files (the workflow also blocks this).
-- The **Build and check** status is green. PRs opened by the agent do not start CI by themselves. To run it, open **Actions → Build and check → Run workflow** on the PR branch, or close and reopen the PR.
+- The **Build and check** status is green. PRs opened by the agent do not start CI by themselves. GitHub shows them as "action required"; that is normal, because the agent run has already done the same checks. To run it anyway, open **Actions → Build and check → Run workflow** on the PR branch.
 - The changes read well on the Vercel preview link in the PR.
 - The **Needs from the team** list, which goes to the boss and the sales team.
 

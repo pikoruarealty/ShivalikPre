@@ -22,6 +22,7 @@ run-name: ${{ inputs.data_only && 'SEO agent (data test only)' || 'SEO agent (we
 #   publish  may merge that exact commit. Vercel then puts it live by itself.
 #   live     waits for Vercel, then checks every page of the live website. Read-only.
 #   undo     runs only when `live` fails: takes the change back.
+#   tell     tells the owner how it ended, through a comment or an issue that GitHub emails.
 #
 # Repository secrets (Settings > Secrets and variables > Actions):
 #   CLAUDE_CODE_OAUTH_TOKEN  from `claude setup-token`
@@ -34,7 +35,12 @@ run-name: ${{ inputs.data_only && 'SEO agent (data test only)' || 'SEO agent (we
 on:
   schedule:
     # GitHub can start scheduled runs late or drop them, so there are several starts at
-    # quiet minutes. The `due` job lets only the first one each week do the work.
+    # quiet minutes, from just after the week begins (Tuesday 00:00 IST), so that even a
+    # start that is seven hours late lands on Tuesday. The `due` job lets only the first one
+    # each week do the work. A second starter: .github/workflows/seo-agent-start.yml.
+    - cron: "17 19 * * 1" # Tuesdays 00:47 IST
+    - cron: "43 21 * * 1" # 03:13 IST
+    - cron: "26 0 * * 2" # 05:56 IST
     - cron: "33 3 * * 2" # Tuesdays 09:03 IST
     - cron: "52 3 * * 2" # 09:22 IST
     - cron: "17 4 * * 2" # 09:47 IST
@@ -69,6 +75,7 @@ defaults:
 
 env:
   NEXT_TELEMETRY_DISABLED: "1"
+  NOTIFY: omwasneverhere-coder # GitHub emails this person how each run ended
 
 jobs:
   # A run started by hand always goes ahead. Tests: node scripts/test-seo-due.mjs
@@ -135,6 +142,9 @@ jobs:
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           # Built-in token (read-only in this job), so the Claude GitHub App is not needed.
           github_token: ${{ secrets.GITHUB_TOKEN }}
+          # A run started by seo-agent-start.yml belongs to GitHub's own robot, which the
+          # action refuses unless it is named here.
+          allowed_bots: ${{ github.actor == 'github-actions[bot]' && 'github-actions' || '' }}
           # The full check can take longer than the usual 2-minute command limit.
           settings: '{"permissions": {"deny": ["Edit(scripts/**)", "Edit(.github/**)", "Edit(src/app/api/**)", "Edit(src/components/forms/**)", "Edit(src/components/analytics/**)", "Edit(src/components/security/**)", "Edit(src/data/project.ts)", "Edit(src/data/project-facts.ts)", "Edit(docs/SEO_*.md)", "Edit(package.json)", "Edit(CLAUDE.md)", "Edit(AGENTS.md)"]}, "env": {"BASH_DEFAULT_TIMEOUT_MS": "600000", "BASH_MAX_TIMEOUT_MS": "900000"}}'
           prompt: |
@@ -251,6 +261,7 @@ jobs:
         with:
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           github_token: ${{ secrets.GITHUB_TOKEN }}
+          allowed_bots: ${{ github.actor == 'github-actions[bot]' && 'github-actions' || '' }}
           settings: '{"permissions": {"deny": ["Edit(scripts/**)", "Edit(.github/**)", "Edit(src/app/api/**)", "Edit(src/components/forms/**)", "Edit(src/components/analytics/**)", "Edit(src/components/security/**)", "Edit(src/data/project.ts)", "Edit(src/data/project-facts.ts)", "Edit(docs/SEO_*.md)", "Edit(package.json)", "Edit(CLAUDE.md)", "Edit(AGENTS.md)"]}, "env": {"BASH_DEFAULT_TIMEOUT_MS": "600000", "BASH_MAX_TIMEOUT_MS": "900000"}}'
           prompt: |
             You are the independent reviewer of this week's SEO change for www.shivalikpresente.com.
@@ -422,7 +433,13 @@ jobs:
           done
           [ "$state" = MERGEABLE ] || { echo "::error::Pull request #$PR cannot be merged ($state). It stays open for a person."; exit 1; }
           gh pr merge "$PR" --merge --match-head-commit "$SHA"
-          commit="$(gh pr view "$PR" --json mergeCommit --jq .mergeCommit.oid)"
+          # GitHub can need a moment before it names the merge commit.
+          commit=
+          for _ in 1 2 3 4 5 6; do
+            commit="$(gh pr view "$PR" --json mergeCommit --jq '.mergeCommit.oid // empty')"
+            [ -z "$commit" ] || break
+            sleep 5
+          done
           [ -n "$commit" ] || { echo "::error::The merge commit was not found."; exit 1; }
           echo "commit=$commit" >> "$GITHUB_OUTPUT"
 
@@ -486,3 +503,35 @@ jobs:
         run: bash scripts/seo-live-check.sh "$(git rev-parse HEAD)" | tee -a "$GITHUB_STEP_SUMMARY"
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  # Runs after every real run, whatever happened. Tests: node scripts/test-seo-tell.mjs
+  tell:
+    name: Tell the owner
+    needs: [due, agent, review, verify, propose, publish, live, undo]
+    if: always() && !inputs.data_only && (needs.due.outputs.run == 'true' || needs.due.result == 'failure')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      issues: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - name: Comment on the pull request or open an issue
+        run: bash scripts/seo-tell.sh | tee -a "$GITHUB_STEP_SUMMARY"
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          DUE: ${{ needs.due.result }}
+          AGENT: ${{ needs.agent.result }}
+          REVIEW: ${{ needs.review.result }}
+          VERDICT: ${{ needs.review.outputs.verdict }}
+          VERIFY: ${{ needs.verify.result }}
+          PROPOSE: ${{ needs.propose.result }}
+          PR: ${{ needs.propose.outputs.number }}
+          PUBLISH: ${{ needs.publish.result }}
+          LIVE: ${{ needs.live.result }}
+          UNDO: ${{ needs.undo.result }}
