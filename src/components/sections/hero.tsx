@@ -33,6 +33,7 @@ export function Hero() {
   return (
     <section ref={heroRef} className="hero" aria-labelledby="hero-title">
       <ImageFrame src="/images/presente/interiors/riverfront-balcony.jpeg" className="hero-visual" aria-label="4 BHK riverfront balcony at Shivalik Presente GIFT City" priority sizes="100vw" />
+      <video className="hero-video" autoPlay muted loop playsInline preload="auto" poster="/video/hero-poster.jpg" aria-hidden="true" tabIndex={-1}><source src="/video/hero.mp4" type="video/mp4" /></video>
       <div className="hero-shade" aria-hidden="true" />
       <div className="hero-grain" aria-hidden="true" />
       <div className="hero-inner container">
