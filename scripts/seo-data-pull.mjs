@@ -38,6 +38,14 @@ const LEAD_EVENT = "lead_form_success";
 // Direct contact clicks, tracked in the header, footer, menus and guide pages.
 const CONTACT_EVENTS = ["whatsapp_click", "call_click", "phone_click"];
 
+// The same Google service account also reads other websites. This script must never
+// mix them up, so it refuses a Search Console or GA4 property of any other site.
+const DOMAIN = "shivalikpresente.com";
+const isThisSite = (value) => {
+  const host = String(value ?? "").trim().replace(/^sc-domain:/, "").replace(/^https?:\/\//, "").replace(/\/.*$/, "").toLowerCase();
+  return host === DOMAIN || host === `www.${DOMAIN}`;
+};
+
 const AI_SOURCES =
   /chatgpt|openai|perplexity|gemini|bard|copilot|claude|anthropic|you\.com|phind|deepseek|meta\.ai/i;
 
@@ -54,6 +62,19 @@ function windows() {
   };
 }
 
+// Every request has a time limit and one retry, so a stuck connection cannot hold up the run.
+async function request(url, options = {}, timeoutMs = 45_000) {
+  for (let attempt = 1; ; attempt += 1) {
+    try {
+      const response = await fetch(url, { ...options, signal: AbortSignal.timeout(timeoutMs) });
+      if (attempt === 2 || (response.status !== 429 && response.status < 500)) return response;
+    } catch (error) {
+      if (attempt === 2) throw new Error(`${new URL(url).pathname.split("/").slice(-1)[0]} -> ${error.name}`);
+    }
+    await new Promise((resolve) => setTimeout(resolve, 3_000));
+  }
+}
+
 const tokens = new Map();
 async function accessToken(serviceAccount, scope) {
   if (tokens.has(scope)) return tokens.get(scope);
@@ -67,7 +88,7 @@ async function accessToken(serviceAccount, scope) {
     exp: now + 3600,
   })}`;
   const signature = createSign("RSA-SHA256").update(unsigned).sign(serviceAccount.private_key, "base64url");
-  const response = await fetch("https://oauth2.googleapis.com/token", {
+  const response = await request("https://oauth2.googleapis.com/token", {
     method: "POST",
     headers: { "content-type": "application/x-www-form-urlencoded" },
     body: new URLSearchParams({
@@ -85,18 +106,18 @@ async function accessToken(serviceAccount, scope) {
 const apiError = async (url, response) =>
   new Error(`${new URL(url).pathname.split("/").slice(-1)[0]} -> HTTP ${response.status} ${(await response.text()).replace(/\s+/g, " ").slice(0, 200)}`);
 
-async function postJson(url, token, body) {
-  const response = await fetch(url, {
+async function postJson(url, token, body, timeoutMs) {
+  const response = await request(url, {
     method: "POST",
     headers: { authorization: `Bearer ${token}`, "content-type": "application/json" },
     body: JSON.stringify(body),
-  });
+  }, timeoutMs);
   if (!response.ok) throw await apiError(url, response);
   return response.json();
 }
 
 async function getJson(url, token) {
-  const response = await fetch(url, { headers: { authorization: `Bearer ${token}` } });
+  const response = await request(url, { headers: { authorization: `Bearer ${token}` } });
   if (!response.ok) throw await apiError(url, response);
   return response.json();
 }
@@ -130,22 +151,29 @@ async function searchConsole(serviceAccount, siteUrl, range) {
   };
 }
 
-// Index status of every sitemap page. Google allows 2,000 inspections a day.
+// Index status of every sitemap page. Google allows 2,000 inspections a day, but
+// answers them roughly one at a time (about 7 seconds each), so only a few are asked
+// at once. Pages left when the time is up are marked as not checked in this run.
+const INSPECT_AT_ONCE = 4;
+const INSPECT_SECONDS = Number(process.env.SEO_INSPECT_SECONDS) || 600;
 async function indexStatus(serviceAccount, siteUrl) {
   const token = await accessToken(serviceAccount, "https://www.googleapis.com/auth/webmasters.readonly");
-  const sitemap = await fetch(SITEMAP_URL, { signal: AbortSignal.timeout(30_000) });
+  const sitemap = await request(SITEMAP_URL);
   if (!sitemap.ok) throw new Error(`sitemap -> HTTP ${sitemap.status}`);
   const urls = [...(await sitemap.text()).matchAll(/<loc>(.*?)<\/loc>/g)]
     .map((match) => match[1])
     .filter((url) => !url.includes("/images/"));
+  const deadline = Date.now() + INSPECT_SECONDS * 1000;
   const pages = [];
-  for (let i = 0; i < urls.length; i += 5) {
-    const batch = urls.slice(i, i + 5).map(async (inspectionUrl) => {
+  for (let i = 0; i < urls.length; i += INSPECT_AT_ONCE) {
+    const batch = urls.slice(i, i + INSPECT_AT_ONCE).map(async (inspectionUrl) => {
+      if (Date.now() > deadline) return { url: inspectionUrl, error: "not checked in this run (time limit)" };
       try {
         const { inspectionResult } = await postJson(
           "https://searchconsole.googleapis.com/v1/urlInspection/index:inspect",
           token,
           { inspectionUrl, siteUrl },
+          90_000,
         );
         const status = inspectionResult.indexStatusResult ?? {};
         return {
@@ -164,6 +192,14 @@ async function indexStatus(serviceAccount, siteUrl) {
     pages.push(...(await Promise.all(batch)));
   }
   return pages;
+}
+
+// Stops before any figure is read if the GA4 property belongs to another website.
+async function checkProperty(serviceAccount, propertyId) {
+  const token = await accessToken(serviceAccount, "https://www.googleapis.com/auth/analytics.readonly");
+  const { dataStreams = [] } = await getJson(`https://analyticsadmin.googleapis.com/v1beta/properties/${propertyId}/dataStreams`, token);
+  if (!dataStreams.some((stream) => isThisSite(stream.webStreamData?.defaultUri)))
+    throw new Error(`GA4_PROPERTY_ID is not the property of ${DOMAIN}`);
 }
 
 async function analytics(serviceAccount, propertyId, range, notes) {
@@ -248,35 +284,47 @@ async function main() {
     snapshot.notes.push("GOOGLE_SA_KEY not set; Google sources skipped.");
   }
 
-  if (serviceAccount && process.env.GSC_SITE_URL) {
+  const siteUrl = process.env.GSC_SITE_URL?.trim();
+  const propertyId = process.env.GA4_PROPERTY_ID?.trim();
+  const collect = async (label, run) => {
     try {
-      snapshot.searchConsole = await searchConsole(serviceAccount, process.env.GSC_SITE_URL, range);
+      return await run();
     } catch (error) {
-      snapshot.notes.push(`Search Console failed: ${error.message}`);
+      snapshot.notes.push(`${label} failed: ${error.message}`);
+      return undefined;
     }
-    try {
-      snapshot.indexStatus = await indexStatus(serviceAccount, process.env.GSC_SITE_URL);
-    } catch (error) {
-      snapshot.notes.push(`Index status failed: ${error.message}`);
-    }
+  };
+  const work = [];
+
+  if (serviceAccount && siteUrl && !isThisSite(siteUrl)) {
+    snapshot.notes.push(`GSC_SITE_URL is not ${DOMAIN}; Search Console skipped.`);
+  } else if (serviceAccount && siteUrl) {
+    work.push(
+      collect("Search Console", async () => {
+        snapshot.searchConsole = await searchConsole(serviceAccount, siteUrl, range);
+      }),
+      collect("Index status", async () => {
+        snapshot.indexStatus = await indexStatus(serviceAccount, siteUrl);
+      }),
+    );
   } else if (serviceAccount) {
     snapshot.notes.push("GSC_SITE_URL not set; Search Console skipped.");
   }
 
-  if (serviceAccount && process.env.GA4_PROPERTY_ID) {
-    try {
-      snapshot.analytics = await analytics(serviceAccount, process.env.GA4_PROPERTY_ID, range, snapshot.notes);
-    } catch (error) {
-      snapshot.notes.push(`GA4 failed: ${error.message}`);
-    }
-    try {
-      snapshot.keyEventSetup = await keyEventSetup(serviceAccount, process.env.GA4_PROPERTY_ID);
-    } catch (error) {
-      snapshot.notes.push(`GA4 Admin API (key events) failed: ${error.message}`);
-    }
+  if (serviceAccount && propertyId) {
+    work.push(
+      collect("GA4", async () => {
+        await checkProperty(serviceAccount, propertyId);
+        snapshot.analytics = await analytics(serviceAccount, propertyId, range, snapshot.notes);
+        await collect("GA4 Admin API (key events)", async () => {
+          snapshot.keyEventSetup = await keyEventSetup(serviceAccount, propertyId);
+        });
+      }),
+    );
   } else if (serviceAccount) {
     snapshot.notes.push("GA4_PROPERTY_ID not set; GA4 skipped.");
   }
+  await Promise.all(work);
 
   mkdirSync(OUT_DIR, { recursive: true });
   const body = `${JSON.stringify(snapshot, null, 2)}\n`;
