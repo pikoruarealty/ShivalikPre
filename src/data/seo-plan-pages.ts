@@ -1,6 +1,6 @@
 import type { ContentSection, SeoPage } from "@/data/seo";
-import { projectFacts } from "@/data/project-facts";
-import { configurationComparison, quotationChecklist } from "@/data/seo-tables";
+import { fourBhkAreaLabel, projectFacts, sixBhkAreaLabel } from "@/data/project-facts";
+import { configurationComparison, publishedSpecifications, quotationChecklist, specificationSchedule } from "@/data/seo-tables";
 
 const section = (title: string, ...body: string[]): ContentSection => ({ title, body });
 
@@ -107,32 +107,37 @@ export const seoPlanPages: SeoPage[] = [
   },
   {
     slug: "shivalik-presente-specifications",
-    title: "Shivalik Présenté Specifications Guide",
-    description: "Request and evaluate current Shivalik Présenté specifications for structure, façade, interiors, services, lifts, security and fire safety.",
-    eyebrow: "Technical Specifications",
-    h1: "Shivalik Présenté specifications to verify.",
-    intro: "A premium specification should be read as a coordinated technical system. This page provides the review framework while the current approved schedule remains request-only.",
+    title: "Shivalik Présenté Specifications | 4 BHK & 6 BHK Duplex",
+    description: "Shivalik Présenté specifications: published sizes, approx. 4 metre internal height, private lift foyers, decks and what to ask about finishes and services.",
+    eyebrow: "Specifications",
+    h1: "Shivalik Présenté specifications.",
+    intro: "What is published about the 4 BHK residences and 6 BHK duplex penthouses, what is shared on request, and how to read the full schedule once you have it.",
+    summary: `Shivalik Présenté’s published specifications are 4 BHK residences of approximately ${fourBhkAreaLabel} and 6 BHK duplex penthouses of approximately ${sixBhkAreaLabel}, with an internal height of about four metres, private lift foyers and no shared walls. Finishes, fittings and building services are not published here; request the current, dated specification schedule.`,
+    facts: ["Approx. 4 metre internal height", "Private lift foyer", "No shared walls", "Riverfront-facing"],
+    tables: [publishedSpecifications, specificationSchedule],
     sections: [
-      section("Structure and building envelope", "Request the structural system, applicable design standards, façade build-up, glazing specification, waterproofing approach and roof treatment. Ask which elements are performance requirements and which are indicative brands or finishes."),
-      section("Residence finishes", "Review flooring, skirting, wall and ceiling finishes, internal and entrance doors, windows, hardware, kitchen provision and bathroom fixtures room by room. Confirm whether each item is supplied, provisioned or excluded."),
-      section("Comfort and building services", "Ask for the HVAC approach, electrical load, backup power, plumbing, water systems, ventilation, automation and acoustic provisions. Confirm responsibility for equipment, metering, servicing and replacement."),
-      section("Vertical movement, parking and security", "Review passenger and service lifts, access control, visitor management, CCTV, parking allocation, EV readiness and service movement. Capacity and operating procedures matter alongside equipment names."),
+      section("What the published features mean at home", "An internal height of approximately four metres adds volume as well as floor area. Ask for the finished clear height room by room, because false ceilings, beams and air-conditioning ducts can reduce it in places.", "A private lift foyer and no shared walls shape privacy before any finish is chosen. The 4 BHK residences also have floating vista decks that extend the living spaces toward the riverfront."),
+      section("Read performance before brand names", "A brand name alone does not describe quality. Look for the grade, thickness, finish or rating of each item, and ask what the words “or equivalent” allow to be substituted.", "Go room by room and mark each item as supplied, provisioned or excluded. Items left out become part of your fit-out budget, so they belong in the same comparison as the price."),
+      section("Structure and building envelope", "Request the structural system, applicable design standards, façade build-up, glazing specification, waterproofing approach and roof treatment. Roof and waterproofing details matter most for a duplex penthouse."),
       section("Fire and life safety", "Request the applicable fire-safety design, detection and alarm systems, suppression, refuge and egress provisions, emergency power and current approvals. Use a qualified technical adviser for detailed review."),
-      section("Control the final schedule", "Attach the final, dated specification and approved plan to the transaction documents where appropriate. Record permitted substitutions, tolerances, handover condition and the process for resolving discrepancies."),
+      section("Fix the schedule in writing", "Attach the final, dated specification and approved plan to the transaction documents where appropriate. Record permitted substitutions, tolerances, handover condition and the process for resolving discrepancies."),
+      section("How to request the specification schedule", "Ask through the enquiry form, WhatsApp or a call, and say whether you are considering a 4 BHK residence or a 6 BHK duplex penthouse. Request the matching floor plan, area statement and dated quotation at the same time, so that the size, finish and price you compare all describe the same home."),
     ],
     faqs: [
-      { question: "Are final brands and finishes published here?", answer: "No. Request the current approved specification and confirm which brands, performance levels or substitutions are contractually applicable to the exact residence." },
-      { question: "What should a technical review cover?", answer: "Review structure, façade, glazing, finishes, kitchen, bathrooms, HVAC, electrical, plumbing, lifts, security, parking, automation, landscaping and fire safety." },
+      { question: "What is the ceiling height at Shivalik Présenté?", answer: "The published internal height is approximately four metres. Ask for the finished clear height of each room in the exact residence, because false ceilings and services can reduce it." },
+      { question: "Does each residence have a private lift foyer?", answer: "Yes, a private lift foyer is a published feature of the residences, together with no shared walls. Confirm the foyer dimensions, access control and lift arrangement on the current plan." },
+      { question: "Are the flooring, kitchen and bathroom brands published?", answer: "No. Request the current approved specification and confirm which brands, performance levels or substitutions are contractually applicable to the exact residence." },
+      { question: "What parking and power backup are provided?", answer: "Neither is published on this website. Ask for the parking allotted to the exact residence, whether it is charged separately, and what any backup supply runs inside the home." },
       { question: "Can specifications change?", answer: "They can be revised or substituted subject to applicable documents. Use a dated schedule and review the agreement terms before payment." },
     ],
     related: [
-      { href: "/shivalik-presente-floor-plan", label: "Floor-plan guidance" },
-      { href: "/shivalik-presente-amenities", label: "Amenity programme" },
-      { href: "/project-facts", label: "Verified project facts" },
+      { href: "/shivalik-presente-price", label: "Price and quotation guide" },
+      { href: "/shivalik-presente-floor-plan", label: "Request floor plans" },
+      { href: "/shivalik-presente-brochure", label: "Request the brochure" },
     ],
     cta: "Request Specifications",
     variant: "project-details",
-    updatedDate: "2026-09-30",
+    updatedDate: "2026-12-28",
     sources: officialSources,
   },
   {

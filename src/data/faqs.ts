@@ -53,6 +53,35 @@ export const projectFaqs: SeoFaq[] = [
   },
 ];
 
+// Questions on /project-facts: the name, the developer and the details buyers ask for most.
+export const projectFactsFaqs: SeoFaq[] = [
+  {
+    question: "Is Presente by Shivalik the same project as Shivalik Présenté?",
+    answer:
+      "Yes. Presente by Shivalik, Shivalik Presente and Shivalik Présenté are different spellings people use for the same Shivalik Group project in GIFT City, Gandhinagar. This website uses Shivalik Présenté.",
+  },
+  {
+    question: "Why do property portals show different sizes and prices?",
+    answer:
+      "Portals can use different area definitions, dates and sources. This website publishes only the ranges in the project material, which use the label RA. Compare every figure with a dated quotation and the statutory area statement for the exact residence.",
+  },
+  {
+    question: "What is the RERA number of Shivalik Présenté?",
+    answer:
+      "The number is not published on this website yet. Ask the project team for the current registration details and match them with the project and promoter name on the official Gujarat RERA portal before any payment.",
+  },
+  {
+    question: "When is possession at Shivalik Présenté?",
+    answer:
+      "No possession date is published on this website. Ask for the date in the current official documents, then compare it with the Gujarat RERA record and the agreement for the exact residence.",
+  },
+  {
+    question: "How do I get the price, floor plan and current availability?",
+    answer:
+      "Use the enquiry form, WhatsApp or a call and say whether you are considering a 4 BHK residence or a 6 BHK duplex penthouse. Ask for a dated quotation together with the plan and area statement for the exact residence.",
+  },
+];
+
 export const guideFaqs: Record<string, SeoFaq[]> = {
   "luxury-apartments-gift-city": [
     {

@@ -36,14 +36,15 @@ Price, RERA registration number, possession date, exact address, floor count and
 ## Main pages
 
 ${page("/", "Home", "overview of the collection, residences, amenities, location and FAQs")}
-${page("/project-facts", "Project facts", "dated list of published facts, their sources and what is still to be verified")}
+${page("/project-facts", "Project facts", "dated list of published facts and sources, what is not yet published and what to request instead")}
 ${page("/shivalik-presente-gift-city", "Project and location guide", "the collection at a glance in one table")}
 ${page("/4-bhk-apartments-gift-city", "4 BHK residences", "size, privacy, decks and a 4 BHK vs 6 BHK comparison table")}
 ${page("/6-bhk-penthouse-gift-city", "6 BHK duplex penthouses", "the three duplex penthouses, their published size and what to check")}
 ${page("/shivalik-presente-price", "Price and quotation", "how prices are quoted per residence and what a complete quotation should list")}
 ${page("/shivalik-presente-floor-plan", "Floor plans", "which plans to request and how to read them")}
-${page("/shivalik-presente-amenities", "Amenities", "the stated amenity programme")}
-${page("/shivalik-presente-location", "Location", "GIFT City, Gandhinagar, IFSC, Ahmedabad and airport context")}
+${page("/shivalik-presente-specifications", "Specifications", "published features of the residences in one table and what a full specification schedule should state")}
+${page("/shivalik-presente-amenities", "Amenities", "the stated amenity programme in one table, with what to ask about each space")}
+${page("/shivalik-presente-location", "Location", "where the project is, location at a glance and which journeys to test")}
 ${page("/shivalik-presente-rera", "RERA verification", "how to verify the project on Gujarat RERA")}
 ${page("/riverfront-apartments-gift-city", "Riverfront apartments", "how to evaluate a riverfront home in GIFT City")}
 ${page("/gift-city-for-nri-buyers", "NRI buyers", "a process guide for buying in GIFT City from abroad")}
