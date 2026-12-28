@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# After a merge: waits until Vercel has published the commit, then checks the live site.
+# After a merge: waits until the live website shows the commit, then checks it.
 #   bash scripts/seo-live-check.sh <commit>
 # Every sitemap page, redirect, title, canonical and link (scripts/audit-seo.mjs), plus
 # the enquiry buttons, analytics and phone link on key pages.
@@ -8,14 +8,23 @@ commit="$1"
 repo="${GITHUB_REPOSITORY:-pikoruarealty/ShivalikPre}"
 site="https://www.shivalikpresente.com"
 
-state=pending
-for _ in $(seq 1 90); do
-  state="$(gh api "repos/$repo/commits/$commit/status" \
-    --jq '[.statuses[] | select(.context | startswith("Vercel"))][0].state // "pending"' || echo pending)"
-  [ "$state" = pending ] || break
-  sleep 10
+# Ask the website itself. GitHub's "Vercel" status is not enough: two Vercel accounts build
+# this repository and report under the same name, and only one of them runs the website.
+version=none
+live() {
+  version="$(curl -fsSI -m 20 "$site/" | tr -d '\r' | awk 'tolower($1) == "x-site-version:" { print $2 }')" || return 1
+  [ -n "$version" ] || version=none
+  [ "$version" != "$commit" ] || return 0
+  # A newer version that contains this commit is fine too.
+  [[ "$version" =~ ^[0-9a-f]{40}$ ]] || return 1
+  [ "$(gh api "repos/$repo/compare/$commit...$version" --jq .status 2>/dev/null)" = ahead ]
+}
+published=false
+for _ in $(seq 1 "${SEO_TRIES:-90}"); do
+  if live; then published=true; break; fi
+  sleep "${SEO_WAIT_SECONDS:-10}"
 done
-[ "$state" = success ] || { echo "[live-check] FAIL: Vercel did not publish this version ($state)"; exit 1; }
+[ "$published" = true ] || { echo "[live-check] FAIL: the live website does not show this version (it shows: $version)"; exit 1; }
 sleep "${SEO_SETTLE_SECONDS:-20}"
 
 check() {
@@ -29,5 +38,5 @@ check() {
   done
 }
 # One more try after a pause, so a hiccup does not take a good change back.
-check || { echo "[live-check] trying once more"; sleep 30; check; } || { echo "[live-check] FAIL"; exit 1; }
+check || { echo "[live-check] trying once more"; sleep "${SEO_RETRY_SECONDS:-30}"; check; } || { echo "[live-check] FAIL"; exit 1; }
 echo "[live-check] PASS: the live website shows the new version and works"

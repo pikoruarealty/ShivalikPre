@@ -45,5 +45,6 @@ jobs:
           node scripts/test-seo-due.mjs
           node scripts/test-seo-guard.mjs
           node scripts/test-seo-tell.mjs
+          node scripts/test-seo-live-check.mjs
 
       - run: npm run seo:verify

@@ -22,6 +22,8 @@ const nextConfig: NextConfig = {
         { key: "X-Permitted-Cross-Domain-Policies", value: "none" },
         { key: "Cross-Origin-Opener-Policy", value: "same-origin" },
         { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=(), payment=(), usb=()" },
+        // Which commit this deployment was built from; scripts/seo-live-check.sh reads it.
+        { key: "X-Site-Version", value: process.env.VERCEL_GIT_COMMIT_SHA || "unknown" },
       ],
     }];
   },
