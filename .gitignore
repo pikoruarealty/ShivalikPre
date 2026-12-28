@@ -13,3 +13,7 @@ tsconfig.tsbuildinfo
 allimgs/
 tmp/
 output/
+
+# SEO agent: private Search Console / GA4 snapshots and hand-off files (never committed)
+data/seo/
+.seo-run/
