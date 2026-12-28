@@ -968,6 +968,14 @@ main { overflow: clip; }
 .image-frame.has-image::before { background: linear-gradient(90deg, rgba(13,13,12,.17), transparent 50%, rgba(247,243,235,.05)); }
 .hero-visual.has-image { background-position: center; }.riverfront-visual.has-image { background-position: center 58%; }.gift-city-visual.has-image { background-position: center; }
 .wordmark { width: clamp(126px, 10vw, 174px); }.wordmark img { display: block; width: 100%; height: auto; filter: brightness(0) invert(1); }.site-header.is-scrolled .wordmark img { filter: none; }
+/* Light pages have no dark hero behind the header, so its light text was invisible until the page was scrolled. */
+body:has(.seo-page) .site-header { color: var(--foreground); }
+body:has(.seo-page) .site-header .wordmark img { filter: none; }
+body:has(.seo-page) .nav-link { color: var(--foreground-muted); }
+body:has(.seo-page) .nav-link:hover { color: var(--foreground); }
+body:has(.seo-page) .header-cta { border-color: rgba(29,28,26,.4); }
+/* The enquiry button follows the header's colour; it stayed light on the light scrolled header. */
+.header-cta.button-text:not(:hover) { color: inherit; }
 .penthouse-section { background: var(--dark); color: var(--dark-foreground); }.penthouse-section .section-label, .penthouse-section .size-display { color: #c6a99a; }.penthouse-section .configuration-copy > p, .penthouse-section figcaption { color: rgba(247,245,240,.68); }.penthouse-section .button-text { color: var(--dark-foreground); }
 .lead-modal-backdrop { padding: 30px; background: rgba(0,0,0,.45); backdrop-filter: blur(4px); }
 .lead-modal { position: relative; grid-template-columns: minmax(240px,.75fr) 1.25fr; width: min(94vw, 960px); max-height: 88svh; border: 1px solid rgba(221,215,205,.9); border-radius: 18px; box-shadow: 0 32px 80px rgba(0,0,0,.23); }
