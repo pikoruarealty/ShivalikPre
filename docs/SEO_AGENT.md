@@ -1,8 +1,8 @@
 # SEO / AEO Agent Rulebook
 
-This file is the standing brief for the automated weekly SEO, AEO (answer engine optimisation) and enquiry run on www.shivalikpresente.com. The agent reads it at the start of every run and follows it exactly. A human reviews and merges every change; the agent never merges, deploys or pushes to `main`.
+This file is the standing brief for the automated weekly SEO, AEO (answer engine optimisation) and enquiry run on www.shivalikpresente.com. The agent reads it at the start of every run and follows it exactly. The agent itself never merges, deploys or pushes to `main`. A second Claude checks every line against [`SEO_REVIEW.md`](SEO_REVIEW.md); what it approves is published by the workflow without a person looking first, and what it holds waits for a person.
 
-**Merging goes live immediately.** The site is hosted on Vercel, which deploys `main` automatically. There is no separate publish step, so every change must be correct and fully checked before the pull request is opened.
+**Merging goes live immediately.** The site is hosted on Vercel, which deploys `main` automatically. There is no separate publish step, so every change must be correct and fully checked before it is handed over.
 
 ## Mission
 
@@ -89,7 +89,7 @@ Describe the evidence in words instead: "shown often but rarely clicked", "just 
 3. **Research.** For every query you plan to work on, run a web search and open **at least three** of the pages that rank for it, and read the matching topic in `competitors.json`. Work out what they give the buyer that ours does not: comparison tables, sizes, price guidance, location facts, FAQs, schema, freshness, depth. Note who AI answers cite. Copy strategy and structure, never wording, and never their facts.
 4. **Decide.** Score each candidate: `impact (1–5) × confidence (1–5) ÷ effort (1–5)`. Pick the top **5**. A 6th is allowed only if it fixes something broken (a failing check, a broken link, invalid schema, a page dropping out of the index). At least one must be aimed directly at enquiries. When the data shows a page worth improving, at least one change must improve what is on the page (a section, table, FAQ, guide or new page), not only titles and descriptions. Do not add words for length: every addition must answer something a buyer asks, using allowed facts. Change only one homepage element per run, and do not change a page again before its last change has been measured, unless it is broken.
 5. **Implement** the chosen changes. Keep each change self-contained, and set the page's `updatedDate` to today when its content changes materially.
-6. **Verify.** Run `npm run seo:verify` (typecheck, lint with zero warnings, production build, SEO audit against a local server, private-numbers check). It must pass. If you cannot make a change pass, undo that change rather than ship it.
+6. **Verify.** Run `npm run seo:verify` (typecheck, lint with zero warnings, production build, SEO audit against a local server, private-numbers check) and `node scripts/seo-guard.mjs` (the permitted area, and no price, RERA number, possession date, carpet area or portal link). Both must pass. If you cannot make a change pass, undo that change rather than ship it.
 7. **Log.** Add one entry per change to `docs/seo-log.md` (format below).
 8. **Hand off.** Write the pull request title and body (format below), then run `node scripts/check-private-numbers.mjs` and reword anything it flags. Do not commit, push or open the PR yourself; the workflow does that after re-running the checks.
 
@@ -115,7 +115,8 @@ If `data/seo/latest.json` has no Search Console or GA4 data, still run steps 3�
 - Never copy competitors' text. Write original content.
 - Never change, rename or delete an indexable URL without adding a permanent redirect in `src/data/redirects.ts`, and never remove a URL from the sitemap without saying why in the PR body.
 - **Never touch lead capture, analytics or backend code:** `src/app/api/`, `src/components/forms/` (forms, popup, OTP dialog, sticky CTA, their fields, timing, validation and button behaviour), `src/lib/leads.ts`, `src/lib/lead-delivery.ts`, `src/lib/otp.ts`, `src/lib/api-security.ts`, `src/lib/server-config.ts`, `src/lib/config.ts`, `src/lib/analytics.ts`, `src/components/analytics/`, `src/components/security/`, environment variables or secrets.
-- Never edit build, deploy or CI configuration: `.github/`, `next.config.ts`, `package.json`, `package-lock.json`, `tsconfig.json`, `eslint.config.mjs`, `vercel.json`, `AGENTS.md`, `CLAUDE.md`, this rulebook or `docs/SEO_AGENT_SETUP.md`.
+- Never edit build, deploy or CI configuration: `.github/`, `next.config.ts`, `package.json`, `package-lock.json`, `tsconfig.json`, `eslint.config.mjs`, `vercel.json`, `AGENTS.md`, `CLAUDE.md`, this rulebook, `docs/SEO_REVIEW.md` or `docs/SEO_AGENT_SETUP.md`.
+- Never edit `src/data/project.ts` or `src/data/project-facts.ts`: they hold the approved facts and contact details, and only a person changes them. Suggest corrections under "Needs from the team".
 - Never edit `scripts/`, and never weaken a check to make it pass.
 - Never use doorway pages: every new page must give a buyer something useful that no other page on the site already gives. Do not create pages for configurations the project does not list (for example 5 BHK sales pages).
 
