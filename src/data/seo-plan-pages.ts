@@ -1,5 +1,6 @@
 import type { ContentSection, SeoPage } from "@/data/seo";
 import { projectFacts } from "@/data/project-facts";
+import { configurationComparison, quotationChecklist } from "@/data/seo-tables";
 
 const section = (title: string, ...body: string[]): ContentSection => ({ title, body });
 
@@ -11,12 +12,14 @@ const officialSources = [
 export const seoPlanPages: SeoPage[] = [
   {
     slug: "shivalik-presente-price",
-    title: "Shivalik Présenté Price & Cost Guide",
-    description: "Request the current Shivalik Présenté price and compare the complete cost of 4 BHK residences and 6 BHK duplex penthouses in GIFT City.",
+    title: "Shivalik Présenté Price | 4 BHK & Duplex Penthouse Quote",
+    description: "How Shivalik Présenté prices are quoted: sizes of the 4 BHK residences and 6 BHK duplex penthouses in GIFT City, and how to get a dated, itemised quote.",
     eyebrow: "Price and Cost",
     h1: "Shivalik Présenté price and complete cost guide.",
-    intro: "Current pricing is shared as a dated, residence-specific commercial statement. No unverified portal range is presented as an official project price.",
-    facts: ["Unit-specific pricing", "Area basis disclosed", "Applicable charges itemised", "Dated commercial statement"],
+    intro: "Prices are quoted per residence, because each one differs by configuration, floor, orientation and payment plan. This page shows what is being priced and how to get a dated, itemised quotation quickly.",
+    summary: "Shivalik Présenté prices are quoted per residence as a dated quotation and are not published on this website. The quote depends on the configuration (4 BHK residence of approximately 6,300–7,100 sq. ft. RA, or 6 BHK duplex penthouse of approximately 12,280–13,730 sq. ft. RA), the floor, orientation and payment plan. Request yours by form, WhatsApp or phone.",
+    facts: ["54 residences", "4 BHK and 6 BHK duplex", "Quoted per residence", "Dated, itemised quotation"],
+    tables: [configurationComparison, quotationChecklist],
     sections: [
       section("Request the current price", "The price of a residence can depend on its configuration, floor, orientation, view, area basis, availability and payment plan. Request the exact residence number and a dated cost sheet instead of relying on an undated headline range.", "The currently stated project mix includes large-format 4 BHK residences and three 6 BHK duplex penthouses. Availability and commercial terms should be confirmed directly."),
       section("Compare the same area basis", "Ask the project team to define every area used in the offer and provide the statutory area statement. A rate calculated on carpet area cannot be compared directly with a rate calculated on a broader published measure.", "The project’s published material uses the abbreviation RA for its approximate area ranges. This website does not reinterpret RA as carpet, built-up or saleable area."),
@@ -25,7 +28,8 @@ export const seoPlanPages: SeoPage[] = [
       section("Use a dated comparison", "Record the date, exact residence, configuration, floor, orientation, area basis, inclusions and validity period for every offer. A dated comparison is more useful than a single advertised price."),
     ],
     faqs: [
-      { question: "What is the current Shivalik Présenté price?", answer: "Request a dated quotation for the exact available residence. This website does not publish an unverified or undated price range." },
+      { question: "What is the current Shivalik Présenté price?", answer: "Prices are quoted per residence and are not published on this website. Request a dated quotation for the exact available 4 BHK residence or duplex penthouse through the enquiry form, WhatsApp or a call." },
+      { question: "What sizes are being priced?", answer: "4 BHK residences published at approximately 6,300–7,100 sq. ft. RA and three 6 BHK duplex penthouses published at approximately 12,280–13,730 sq. ft. RA. Ask how RA relates to carpet area before comparing prices per square foot." },
       { question: "What should a complete price statement include?", answer: "It should identify the exact residence and area basis, then itemise the base consideration, applicable premiums, parking, taxes, registration, maintenance deposits and other mandatory charges." },
       { question: "Can the quoted price change?", answer: "Yes. Availability, validity periods, payment plans and commercial terms can change. Confirm them again before reservation or payment." },
     ],
@@ -36,7 +40,7 @@ export const seoPlanPages: SeoPage[] = [
     ],
     cta: "Request Exact Price",
     variant: "private-presentation",
-    updatedDate: "2026-09-30",
+    updatedDate: "2026-12-22",
     sources: officialSources,
   },
   {
@@ -165,7 +169,7 @@ export const seoPlanPages: SeoPage[] = [
   },
   {
     slug: "large-format-residences-gift-city",
-    title: "Large-Format Residences in GIFT City",
+    title: "Large-Format Residences in GIFT City | Shivalik Présenté",
     description: "Compare spacious and large-format residences in GIFT City through consistent area definitions, usable planning, privacy and complete ownership cost.",
     eyebrow: "Large-Format Living",
     h1: "Among GIFT City’s most expansive 4 BHK residences.",

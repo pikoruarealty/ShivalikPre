@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import { permanentRedirects } from "./src/data/redirects";
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
@@ -9,16 +10,7 @@ const nextConfig: NextConfig = {
     serverSourceMaps: false,
   },
   async redirects() {
-    return [
-      { source: "/shivalik-presente", destination: "/", permanent: true },
-      { source: "/shivalik-presente-project-facts", destination: "/project-facts", permanent: true },
-      { source: "/shivalik-presente-4-bhk", destination: "/4-bhk-apartments-gift-city", permanent: true },
-      { source: "/shivalik-presente-penthouse", destination: "/6-bhk-penthouse-gift-city", permanent: true },
-      { source: "/luxury-penthouses-gift-city", destination: "/6-bhk-penthouse-gift-city", permanent: true },
-      { source: "/ultra-luxury-apartments-gift-city", destination: "/luxury-apartments-gift-city", permanent: true },
-      { source: "/luxury-homes-gift-city", destination: "/luxury-apartments-gift-city", permanent: true },
-      { source: "/luxury-apartments-for-sale-gift-city", destination: "/luxury-apartments-gift-city", permanent: true },
-    ];
+    return permanentRedirects.map(({ source, destination }) => ({ source, destination, permanent: true }));
   },
   async headers() {
     return [{

@@ -5,7 +5,7 @@ import { editorial } from "@/data/editorial";
 import { breadcrumbSchema, createPageMetadata, siteUrl } from "@/lib/seo";
 
 export const metadata = createPageMetadata({
-  title: "Editorial & Fact-Checking Policy",
+  title: "Editorial & Fact-Checking Policy | Shivalik Présenté",
   description: "Learn how Shivalik Présenté property guides are sourced, fact-checked, reviewed, updated and corrected for GIFT City and Gandhinagar buyers.",
   path: editorial.policyPath,
 });
