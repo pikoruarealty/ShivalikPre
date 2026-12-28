@@ -295,6 +295,17 @@ export function guidesSchema(pages: SeoPage[]) {
   };
 }
 
+// Date the /project-facts page itself last changed (the facts keep their own review date).
+export const projectFactsPageUpdated = "2026-12-28";
+
+export function faqSchema(faqs: { question: string; answer: string }[], id: string) {
+  return {
+    "@type": "FAQPage",
+    "@id": id,
+    mainEntity: faqs.map((faq) => ({ "@type": "Question", name: faq.question, acceptedAnswer: { "@type": "Answer", text: faq.answer } })),
+  };
+}
+
 export function projectFactsSchema() {
   const url = absolute("/project-facts");
   return {
@@ -302,7 +313,7 @@ export function projectFactsSchema() {
     "@id": `${url}#webpage`,
     name: "Shivalik Presente project facts",
     url,
-    dateModified: projectFacts.lastReviewed,
+    dateModified: projectFactsPageUpdated,
     isPartOf: { "@id": websiteId },
     about: { "@id": propertyId },
     author: editorialOrganization(),

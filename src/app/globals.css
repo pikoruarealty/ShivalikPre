@@ -1382,6 +1382,8 @@ main { overflow: clip; }
 }
 
 .source-list li + li { margin-top: 10px; }
+.seo-content p + .source-list,
+.seo-content p + p:has(> .text-link) { margin-top: 18px; }
 .source-list a,
 .article-byline a {
   color: var(--accent);

@@ -1,6 +1,6 @@
 import type { MetadataRoute } from "next";
 import { insights, seoPages } from "@/data/seo";
-import { siteUrl } from "@/lib/seo";
+import { projectFactsPageUpdated, siteUrl } from "@/lib/seo";
 import { redirectedPaths } from "@/data/redirects";
 const contentUpdated = "2026-09-30";
 export default function sitemap(): MetadataRoute.Sitemap {
@@ -9,7 +9,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: siteUrl, lastModified: contentUpdated, changeFrequency: "weekly", priority: 1, images: [image] },
     { url: `${siteUrl}/insights`, lastModified: contentUpdated, changeFrequency: "weekly", priority: .8, images: [image] },
     { url: `${siteUrl}/guides`, lastModified: contentUpdated, changeFrequency: "weekly", priority: .9, images: [image] },
-    { url: `${siteUrl}/project-facts`, lastModified: contentUpdated, changeFrequency: "monthly", priority: .8, images: [image] },
+    { url: `${siteUrl}/project-facts`, lastModified: projectFactsPageUpdated, changeFrequency: "monthly", priority: .8, images: [image] },
     { url: `${siteUrl}/editorial-policy`, lastModified: contentUpdated, changeFrequency: "yearly", priority: .4 },
     ...seoPages.filter((page) => !redirectedPaths.has(`/${page.slug}`)).map((page) => ({ url: `${siteUrl}/${page.slug}`, lastModified: page.updatedDate ?? contentUpdated, changeFrequency: page.slug === "construction-updates" ? "weekly" as const : "monthly" as const, priority: page.slug === "luxury-apartments-gandhinagar" || page.slug === "luxury-apartments-gift-city" || page.slug === "property-in-gift-city" || page.slug === "shivalik-presente-price" ? .9 : .8, images: [image] })),
     ...insights.filter((article) => !redirectedPaths.has(`/insights/${article.slug}`)).map((article) => ({ url: `${siteUrl}/insights/${article.slug}`, lastModified: article.updatedDate, changeFrequency: "monthly" as const, priority: article.category === "Buyer Guides" || article.category === "Gandhinagar" ? .75 : .7, images: [image] })),
